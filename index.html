@@ -2,147 +2,156 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nexus</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#100d18;color:#eee;font-family:Arial;height:100dvh;overflow:hidden}
-header{height:65px;display:flex;align-items:center;gap:18px;padding:0 18px;border-bottom:1px solid #30243e}
-button{cursor:pointer;border:0;color:white}
-.menu-btn{background:none;font-size:25px}
-.logo{color:#c49aff;font-size:23px;font-weight:bold}
-#sidebar{position:fixed;z-index:5;left:0;top:0;height:100%;width:280px;background:#191323;padding:20px;transform:translateX(-100%);transition:.25s;border-right:1px solid #40304f}
-#sidebar.open{transform:translateX(0)}
-.side-top{display:flex;justify-content:space-between}
-.close{background:none;font-size:24px}
-.new{width:100%;padding:14px;margin:25px 0;border-radius:12px;background:#7044a0;text-align:left}
-h3{font-size:13px;color:#a99bb7}
-#history button{display:block;width:100%;text-align:left;background:transparent;padding:12px 8px;border-radius:8px;color:#ddd;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#overlay{display:none;position:fixed;inset:0;background:#0008;z-index:4}
-#overlay.show{display:block}
-main{height:calc(100dvh - 65px);display:flex;flex-direction:column;min-height:0}
-#messages{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
-.welcome{text-align:center;margin:auto;color:#c9b6df}
-.welcome h2{color:#c49aff}
-.message{padding:13px 16px;border-radius:14px;max-width:85%;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
-.user{align-self:flex-end;background:#67418d}
-.nexus{align-self:flex-start;background:#241b30}
-.input-area{flex-shrink:0;padding:12px;display:flex;gap:9px;border-top:1px solid #30243e}
-input{flex:1;min-width:0;padding:14px;border-radius:22px;border:1px solid #49365c;background:#211a2b;color:white;outline:none}
-.send{background:#925bd0;border-radius:50%;width:45px;height:45px;font-size:19px;flex-shrink:0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#0f0f14;color:#fff;display:flex;height:100dvh;overflow:hidden}
+#sidebar{width:260px;background:#14141c;border-right:1px solid #222;padding:14px;display:flex;flex-direction:column;gap:10px;transition:.25s;flex-shrink:0}
+#sidebar.closed{margin-left:-260px}
+#newBtn{background:#8b5cf6;color:#fff;border:none;padding:13px;border-radius:12px;font-weight:bold;font-size:15px}
+#history{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.hist{padding:11px;border-radius:10px;background:#1e1e28;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.hist.active{background:#8b5cf6}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{padding:14px 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #222;font-size:21px;font-weight:bold}
+header span{color:#a78bfa}
+#menuBtn{background:none;border:none;color:#fff;font-size:24px}
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:12px 14px;border-radius:16px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
+.user{background:#8b5cf6;align-self:flex-end;border-bottom-right-radius:4px}
+.nexus{background:#1e1e28;align-self:flex-start;border-bottom-left-radius:4px}
+#form{display:flex;gap:8px;padding:12px;border-top:1px solid #222;background:#14141c}
+#input{flex:1;padding:14px;border-radius:24px;border:none;outline:none;background:#22222e;color:#fff;font-size:16px;min-width:0}
+#send{width:50px;height:50px;border:none;border-radius:50%;background:#8b5cf6;color:#fff;font-size:20px;flex-shrink:0}
+#send:disabled{opacity:.5}
+@media(max-width:700px){#sidebar{position:fixed;top:0;left:0;bottom:0;z-index:10}}
 </style>
 </head>
 <body>
 
-<aside id="sidebar">
- <div class="side-top">
-  <span class="logo">✦ Nexus</span>
-  <button class="close" onclick="toggleMenu()">×</button>
- </div>
- <button class="new" onclick="newChat()">＋ Nova conversa</button>
- <h3>HISTÓRICO</h3>
- <div id="history"></div>
+<aside id="sidebar" class="closed">
+  <button id="newBtn">+ Nova conversa</button>
+  <div id="history"></div>
 </aside>
 
-<div id="overlay" onclick="toggleMenu()"></div>
-
-<header>
- <button class="menu-btn" onclick="toggleMenu()">☰</button>
- <span class="logo">Nexus</span>
-</header>
-
 <main>
- <div id="messages"></div>
- <div class="input-area">
-  <input id="input" placeholder="Converse com o Nexus..." onkeydown="if(event.key==='Enter')send()">
-  <button class="send" onclick="send()">➤</button>
- </div>
+  <header>
+    <button id="menuBtn">☰</button>
+    <div><span>Nexus</span></div>
+  </header>
+
+  <div id="chat"></div>
+
+  <form id="form">
+    <input id="input" placeholder="Converse com o Nexus..." autocomplete="off">
+    <button id="send" type="submit">➤</button>
+  </form>
 </main>
 
 <script>
-const API_URL = "COLA_O_LINK_DO_SEU_SERVIDOR_AQUI";
+const API_URL = "https://nexus-api.juancarlosfernandesgehlen.workers.dev/";
 
-let chats = [];
+let chats = JSON.parse(localStorage.getItem("nexus_chats") || "[]");
 let currentId = null;
 
-function loadChats(){
- try { chats = JSON.parse(localStorage.getItem('nexus_chats')) || []; }
- catch(e) { chats = []; }
- renderHistory();
-}
-function saveChats(){ localStorage.setItem('nexus_chats', JSON.stringify(chats)); }
-function toggleMenu(){
- document.getElementById('sidebar').classList.toggle('open');
- document.getElementById('overlay').classList.toggle('show');
-}
-function closeMenu(){
- document.getElementById('sidebar').classList.remove('open');
- document.getElementById('overlay').classList.remove('show');
-}
-function newChat(){ currentId = null; render(); renderHistory(); closeMenu(); }
-function openChat(id){ currentId = id; render(); closeMenu(); }
+const chatEl = document.getElementById("chat");
+const historyEl = document.getElementById("history");
+const form = document.getElementById("form");
+const input = document.getElementById("input");
+const send = document.getElementById("send");
+const sidebar = document.getElementById("sidebar");
 
-async function send(){
- const input = document.getElementById('input');
- const text = input.value.trim();
- if(!text) return;
+document.getElementById("menuBtn").onclick = () => sidebar.classList.toggle("closed");
+document.getElementById("newBtn").onclick = () => { newChat(); sidebar.classList.add("closed"); };
 
- if(!currentId){
-  currentId = Date.now().toString();
-  chats.push({id:currentId,title:text.slice(0,35),messages:[]});
- }
- const chat = chats.find(c=>c.id===currentId);
- chat.messages.push({text:text,who:'user'});
- input.value = '';
- saveChats(); render(); renderHistory();
+function save(){ localStorage.setItem("nexus_chats", JSON.stringify(chats)); }
+function current(){ return chats.find(c => c.id === currentId); }
 
- chat.messages.push({text:'Pensando...',who:'nexus'});
- render();
-
- try{
-  const res = await fetch(API_URL, {
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body: JSON.stringify({message:text})
-  });
-  const data = await res.json();
-  chat.messages[chat.messages.length-1].text = data.reply || data.error || 'Erro ao conversar com o Gemini';
- }catch(e){
-  chat.messages[chat.messages.length-1].text = 'Não consegui ligar no servidor. Confere o link do Worker.';
- }
- saveChats(); render();
-}
-
-function renderHistory(){
- const history = document.getElementById('history');
- history.innerHTML = '';
- chats.slice().reverse().forEach(chat=>{
-  const button = document.createElement('button');
-  button.textContent = chat.title;
-  button.onclick = ()=>openChat(chat.id);
-  history.appendChild(button);
- });
+function newChat(){
+  const c = { id: Date.now(), title: "Nova conversa", messages: [
+    {role:"nexus", text:"Olá! Eu sou o Nexus. Como posso te ajudar?"}
+  ]};
+  chats.unshift(c);
+  currentId = c.id;
+  save(); render();
 }
 
 function render(){
- const area = document.getElementById('messages');
- area.innerHTML = '';
- const chat = chats.find(c=>c.id===currentId);
- if(!chat || !chat.messages.length){
-  area.innerHTML = '<div class="welcome"><h2>Olá! 👋</h2><p>Como posso ajudar hoje?</p></div>';
-  return;
- }
- chat.messages.forEach(m=>{
-  const div = document.createElement('div');
-  div.className = 'message '+m.who;
-  div.textContent = m.text;
-  area.appendChild(div);
- });
- area.scrollTop = area.scrollHeight;
+  const c = current();
+  chatEl.innerHTML = "";
+  if(c) c.messages.forEach(m => addBubble(m.text, m.role));
+
+  historyEl.innerHTML = "";
+  chats.forEach(c => {
+    const d = document.createElement("div");
+    d.className = "hist" + (c.id === currentId ? " active" : "");
+    d.textContent = c.title;
+    d.onclick = () => { currentId = c.id; render(); sidebar.classList.add("closed"); };
+    historyEl.appendChild(d);
+  });
 }
 
-loadChats();
-render();
+function addBubble(text, role){
+  const div = document.createElement("div");
+  div.className = "msg " + role;
+  div.textContent = text;
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+  return div;
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const message = input.value.trim();
+  if(!message) return;
+  if(!current()) newChat();
+
+  const c = current();
+  if(c.messages.length === 1) c.title = message.slice(0, 35);
+
+  c.messages.push({role:"user", text:message});
+  addBubble(message, "user");
+  input.value = "";
+  send.disabled = true;
+  save(); renderHistoryOnly();
+
+  const loading = addBubble("Pensando...", "nexus");
+
+  try{
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({message})
+    });
+    const data = await res.json();
+    const answer = data.answer || data.response || data.reply || data.error || "Não consegui gerar uma resposta.";
+    loading.textContent = answer;
+    c.messages.push({role:"nexus", text:answer});
+  }catch(err){
+    const answer = "Não consegui ligar no servidor. Confere o link do Worker.";
+    loading.textContent = answer;
+    c.messages.push({role:"nexus", text:answer});
+  }
+
+  save();
+  send.disabled = false;
+  input.focus();
+});
+
+function renderHistoryOnly(){
+  historyEl.innerHTML = "";
+  chats.forEach(c => {
+    const d = document.createElement("div");
+    d.className = "hist" + (c.id === currentId ? " active" : "");
+    d.textContent = c.title;
+    d.onclick = () => { currentId = c.id; render(); sidebar.classList.add("closed"); };
+    historyEl.appendChild(d);
+  });
+}
+
+if(chats.length){ currentId = chats[0].id; render(); }
+else newChat();
 </script>
 </body>
 </html>
