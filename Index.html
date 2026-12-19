@@ -7,73 +7,30 @@
 <title>Nexus</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#100d18;color:#eee;
- font-family:Arial,sans-serif;height:100vh;
- overflow:hidden
-}
-header{
- height:65px;display:flex;align-items:center;
- gap:18px;padding:0 18px;
- border-bottom:1px solid #30243e
-}
+body{margin:0;background:#100d18;color:#eee;font-family:Arial;height:100vh;overflow:hidden}
+header{height:65px;display:flex;align-items:center;gap:18px;padding:0 18px;border-bottom:1px solid #30243e}
 button{cursor:pointer;border:0;color:white}
 .menu-btn{background:none;font-size:25px}
 .logo{color:#c49aff;font-size:23px;font-weight:bold}
-#sidebar{
- position:fixed;z-index:5;left:0;top:0;
- height:100%;width:280px;background:#191323;
- padding:20px;transform:translateX(-100%);
- transition:.25s;border-right:1px solid #40304f
-}
+#sidebar{position:fixed;z-index:5;left:0;top:0;height:100%;width:280px;background:#191323;padding:20px;transform:translateX(-100%);transition:.25s;border-right:1px solid #40304f}
 #sidebar.open{transform:translateX(0)}
 .side-top{display:flex;justify-content:space-between}
 .close{background:none;font-size:24px}
-.new{
- width:100%;padding:14px;margin:25px 0;
- border-radius:12px;background:#7044a0;text-align:left
-}
+.new{width:100%;padding:14px;margin:25px 0;border-radius:12px;background:#7044a0;text-align:left}
 h3{font-size:13px;color:#a99bb7}
-#history button{
- display:block;width:100%;text-align:left;
- background:transparent;padding:12px 8px;
- border-radius:8px;color:#ddd
-}
-#history button:active{background:#30243e}
-#overlay{
- display:none;position:fixed;inset:0;
- background:#0008;z-index:4
-}
+#history button{display:block;width:100%;text-align:left;background:transparent;padding:12px 8px;border-radius:8px;color:#ddd;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#overlay{display:none;position:fixed;inset:0;background:#0008;z-index:4}
 #overlay.show{display:block}
-main{
- height:calc(100vh - 65px);
- display:flex;flex-direction:column
-}
-#messages{
- flex:1;overflow:auto;padding:20px;
- display:flex;flex-direction:column;gap:14px
-}
+main{height:calc(100vh - 65px);display:flex;flex-direction:column}
+#messages{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
 .welcome{text-align:center;margin:auto;color:#c9b6df}
 .welcome h2{color:#c49aff}
-.message{
- padding:13px 16px;border-radius:14px;
- max-width:85%;line-height:1.5
-}
+.message{padding:13px 16px;border-radius:14px;max-width:85%;line-height:1.5;overflow-wrap:anywhere}
 .user{align-self:flex-end;background:#67418d}
 .nexus{align-self:flex-start;background:#241b30}
-.input-area{
- padding:12px;display:flex;gap:9px;
- border-top:1px solid #30243e
-}
-input{
- flex:1;min-width:0;padding:14px;
- border-radius:22px;border:1px solid #49365c;
- background:#211a2b;color:white;outline:none
-}
-.send{
- background:#925bd0;border-radius:50%;
- width:45px;height:45px;font-size:19px
-}
+.input-area{padding:12px;display:flex;gap:9px;border-top:1px solid #30243e}
+input{flex:1;min-width:0;padding:14px;border-radius:22px;border:1px solid #49365c;background:#211a2b;color:white;outline:none}
+.send{background:#925bd0;border-radius:50%;width:45px;height:45px;font-size:19px}
 </style>
 </head>
 <body>
@@ -96,12 +53,7 @@ input{
 </header>
 
 <main>
- <div id="messages">
-  <div class="welcome">
-   <h2>Olá! 👋</h2>
-   <p>Como posso ajudar hoje?</p>
-  </div>
- </div>
+ <div id="messages"></div>
  <div class="input-area">
   <input id="input" placeholder="Converse com o Nexus..."
    onkeydown="if(event.key==='Enter')send()">
@@ -110,45 +62,98 @@ input{
 </main>
 
 <script>
-let chats=[];
-let current=[];
+let chats = [];
+let currentId = null;
+
+function loadChats(){
+ try {
+  chats = JSON.parse(localStorage.getItem('nexus_chats')) || [];
+ } catch(e) {
+  chats = [];
+ }
+ renderHistory();
+}
+
+function saveChats(){
+ localStorage.setItem('nexus_chats', JSON.stringify(chats));
+}
 
 function toggleMenu(){
  document.getElementById('sidebar').classList.toggle('open');
  document.getElementById('overlay').classList.toggle('show');
 }
+
 function newChat(){
- current=[];
+ currentId = null;
  render();
- toggleMenuIfOpen();
+ renderHistory();
+ closeMenu();
 }
-function toggleMenuIfOpen(){
+
+function closeMenu(){
  document.getElementById('sidebar').classList.remove('open');
  document.getElementById('overlay').classList.remove('show');
 }
+
 function send(){
- const input=document.getElementById('input');
- const text=input.value.trim();
- if(!text)return;
- current.push({text,who:'user'});
- input.value='';
- render();
-}
-function render(){
- const area=document.getElementById('messages');
- area.innerHTML='';
- if(!current.length){
-  area.innerHTML='<div class="welcome"><h2>Olá! 👋</h2><p>Como posso ajudar hoje?</p></div>';
- }else{
-  current.forEach(m=>{
-   const div=document.createElement('div');
-   div.className='message '+m.who;
-   div.textContent=m.text;
-   area.appendChild(div);
-  });
+ const input = document.getElementById('input');
+ const text = input.value.trim();
+ if(!text) return;
+
+ if(!currentId){
+  currentId = Date.now().toString();
+  chats.push({id:currentId,title:text.slice(0,35),messages:[]});
  }
- area.scrollTop=area.scrollHeight;
+
+ const chat = chats.find(c=>c.id===currentId);
+ chat.messages.push({text:text,who:'user'});
+ input.value = '';
+ saveChats();
+ render();
+ renderHistory();
 }
+
+function openChat(id){
+ currentId = id;
+ render();
+ closeMenu();
+}
+
+function renderHistory(){
+ const history = document.getElementById('history');
+ history.innerHTML = '';
+
+ chats.slice().reverse().forEach(chat=>{
+  const button = document.createElement('button');
+  button.textContent = chat.title;
+  button.onclick = ()=>openChat(chat.id);
+  history.appendChild(button);
+ });
+}
+
+function render(){
+ const area = document.getElementById('messages');
+ area.innerHTML = '';
+
+ const chat = chats.find(c=>c.id===currentId);
+
+ if(!chat || !chat.messages.length){
+  area.innerHTML = '<div class="welcome"><h2>Olá! 👋</h2><p>Como posso ajudar hoje?</p></div>';
+  return;
+ }
+
+ chat.messages.forEach(m=>{
+  const div = document.createElement('div');
+  div.className = 'message '+m.who;
+  div.textContent = m.text;
+  area.appendChild(div);
+ });
+
+ area.scrollTop = area.scrollHeight;
+}
+
+loadChats();
+render();
 </script>
 </body>
 </html>
