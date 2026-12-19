@@ -21,7 +21,20 @@ h3{font-size:13px;color:#a99bb7}
 #history button{display:block;width:100%;text-align:left;background:transparent;padding:12px 8px;border-radius:8px;color:#ddd;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #overlay{display:none;position:fixed;inset:0;background:#0008;z-index:4}
 #overlay.show{display:block}
-main{height:calc(100vh - 65px);display:flex;flex-direction:column}
+main{
+ height:calc(100dvh - 65px);
+ display:flex;
+ flex-direction:column;
+ min-height:0;
+}
+
+.input-area{
+ flex-shrink:0;
+ padding:12px;
+ display:flex;
+ gap:9px;
+ border-top:1px solid #30243e;
+}
 #messages{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
 .welcome{text-align:center;margin:auto;color:#c9b6df}
 .welcome h2{color:#c49aff}
