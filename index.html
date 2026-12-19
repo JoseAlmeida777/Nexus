@@ -31,6 +31,21 @@ main{height:calc(100vh - 65px);display:flex;flex-direction:column}
 .input-area{padding:12px;display:flex;gap:9px;border-top:1px solid #30243e}
 input{flex:1;min-width:0;padding:14px;border-radius:22px;border:1px solid #49365c;background:#211a2b;color:white;outline:none}
 .send{background:#925bd0;border-radius:50%;width:45px;height:45px;font-size:19px}
+@media (max-width: 600px) {
+  body {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  #input {
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    width: calc(100% - 20px);
+    z-index: 9999;
+  }
+}
 </style>
 </head>
 <body>
